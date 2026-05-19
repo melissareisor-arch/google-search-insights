@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSEA Malibu — Branded Search Auction Insights</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap');
+:root {
+  /* OSEA brand palette */
+  --osea-green:#1D4D41;
+  --sea1:#DBE5D3;
+  --sea2:#F0F2E6;
+  --sky1:#D4E1DE;
+  --sky2:#E6ECEE;
+  --sand1:#F5EBDE;
+  --sand2:#FBF5E9;
+
+  /* Dashboard tokens mapped to OSEA palette */
+  --bg:#ffffff;
+  --surface:var(--sea2);        /* Sea 2 — warm off-white surfaces */
+  --surface2:var(--sand2);      /* Sand 2 — secondary surfaces */
+  --border:#d8e0d4;             /* Soft sage border */
+  --border2:#c4cfc0;
+  --text:var(--osea-green);     /* OSEA Green for all primary text */
+  --muted:#4a6b5e;              /* Mid-tone green for secondary text */
+  --dim:#8aab9e;                /* Light green-grey for tertiary */
+  --accent:var(--osea-green);
+  --accent-bg:var(--sea1);
+  --accent-border:#b5cdb5;
+  --red:#9B4D2F;
+  --red-bg:#fdf5f2;
+  --red-border:#d4b0a0;
+  --green:var(--osea-green);
+  --green-bg:var(--sea1);
+  --green-border:#9dbfb5;
+  --blue:#4A7C6F;
+  --blue-bg:#EAF2F0;
+  --blue-border:#9ABFB5;
+  --amber:#C4945A;
+
+  --font:'Google Sans',sans-serif;
+  --display:'Google Sans',sans-serif;
+  --mono:'Google Sans',sans-serif;
+  --r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}strong{font-weight:600;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6;}
+.wrap{max-width:1040px;margin:0 auto;padding:3rem 2rem 5rem;}
+
+/* ── HEADER ── */
+.hdr{border-bottom:2px solid var(--osea-green);padding-bottom:1.25rem;margin-bottom:2.5rem;}
+.eyebrow{font-size:10px;font-family:'Google Sans',sans-serif;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+.hdr-title{font-size:36px;font-weight:300;font-family:var(--display);letter-spacing:-.01em;line-height:1.2;margin-bottom:10px;color:var(--osea-green);}
+.hdr-title em{font-style:normal;}
+.hdr-meta{font-size:11px;font-family:'Google Sans',sans-serif;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.sep{color:var(--dim);}
+
+/* ── EXEC SUMMARY ── */
+.exec-summary{background:var(--sea2);border:.5px solid var(--border);border-radius:var(--r);padding:1.5rem 2rem;margin-bottom:3rem;}
+.es-label{font-size:10px;font-family:'Google Sans',sans-serif;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;}
+.es-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem;}
+.es-col{}
+.es-q{font-size:11px;font-weight:500;color:var(--text);font-family:'Google Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;padding-bottom:6px;border-bottom:.5px solid var(--border);}
+.es-list{list-style:none;}
+.es-list li{font-size:13px;color:var(--muted);line-height:1.6;padding:6px 0 6px 16px;position:relative;border-bottom:.5px solid var(--border);}
+.es-list li:last-child{border-bottom:none;}
+.es-list li::before{content:'—';position:absolute;left:0;color:var(--dim);font-size:11px;top:8px;}
+.es-list li strong{color:var(--text);font-weight:600;}
+.es-list li .mono{font-family:'Google Sans',sans-serif;font-size:12px;font-weight:500;color:var(--text);}
+
+/* ── SECTION ── */
+.section{margin-bottom:3.5rem;}
+.sec-eye{font-size:10px;font-family:'Google Sans',sans-serif;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1.25rem;padding-bottom:8px;border-bottom:.5px solid var(--border);}
+
+/* ── STORY BLOCK: text + chart side by side ── */
+.story{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;margin-bottom:1.5rem;}
+.story.full{grid-template-columns:1fr;}
+.story.cr .st{order:1;}.story.cr .sc{order:2;}
+.story.cl .st{order:2;}.story.cl .sc{order:1;}
+
+/* ── TWO CHARTS ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1rem;}
+
+/* ── TEXT CONTENT ── */
+.tag{display:inline-block;font-size:9px;font-family:'Google Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;padding:3px 9px;border-radius:3px;margin-bottom:10px;}
+.tag.q1{background:#EAF2F0;color:#2D6B5E;border:.5px solid #9ABFB5;}
+.tag.q2{background:#FDF5F2;color:#9B4D2F;border:.5px solid #D4B0A0;}
+.tag.new{background:var(--sea1);color:var(--osea-green);border:.5px solid #B5CDB5;}
+
+.headline{font-size:18px;font-weight:400;font-family:var(--display);line-height:1.4;margin-bottom:12px;color:var(--osea-green);}
+
+/* bullet list styles */
+.blist{list-style:none;margin-bottom:14px;}
+.blist li{font-size:12.5px;color:var(--muted);line-height:1.6;padding:5px 0 5px 18px;position:relative;border-bottom:.5px solid var(--border);}
+.blist li:last-child{border-bottom:none;}
+.blist li::before{content:'—';position:absolute;left:0;color:var(--dim);font-size:11px;}
+.blist li strong{color:var(--text);font-weight:600;}
+.blist li .lval{font-family:'Google Sans',sans-serif;font-size:12px;color:var(--text);font-weight:600;}
+
+/* event list — for named promo weeks */
+.elist{list-style:none;margin-bottom:14px;}
+.elist li{display:grid;grid-template-columns:80px 1fr;gap:8px;font-size:12px;padding:6px 0;border-bottom:.5px solid var(--border);align-items:start;}
+.elist li:last-child{border-bottom:none;}
+.elist .edate{font-family:'Google Sans',sans-serif;font-size:11px;color:var(--accent);font-weight:500;padding-top:1px;}
+.elist .econtent{color:var(--muted);line-height:1.5;}
+.elist .econtent strong{color:var(--text);font-weight:600;}
+
+/* stat chips */
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.chip{background:var(--surface);border:.5px solid var(--border2);border-radius:7px;padding:8px 12px;}
+.chip-v{font-size:17px;font-weight:500;font-family:'Google Sans',sans-serif;color:var(--text);display:block;line-height:1;}
+.chip-l{font-size:10px;color:var(--muted);display:block;margin-top:3px;}
+
+/* callout */
+.call{padding:9px 13px;border-left:2px solid var(--accent);background:var(--accent-bg);font-size:12px;color:var(--muted);line-height:1.6;border-radius:0 5px 5px 0;margin-bottom:0;}
+.call.red{border-left-color:#9B4D2F;background:#FDF5F2;}
+.call strong{color:var(--accent);font-weight:600;}
+.call.red strong{color:var(--red);}
+
+/* ── CHART CARDS ── */
+.cc{background:#ffffff;border:.5px solid var(--border);border-radius:var(--r);padding:1.25rem;}
+.cc-lbl{font-size:10px;font-family:'Google Sans',sans-serif;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px;}
+.cc-title{font-size:14px;font-weight:400;font-family:var(--display);color:var(--osea-green);margin-bottom:3px;}
+.cc-sub{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.45;}
+.cw{position:relative;width:100%;}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.ls{width:18px;height:3px;border-radius:2px;flex-shrink:0;}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+
+/* compare note */
+.compare-note{background:#ffffff;border:.5px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.5rem;}
+.cn-label{font-size:10px;font-family:'Google Sans',sans-serif;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;}
+.cn-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.cn-col{}
+.cn-head{font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px;}
+
+.divider{height:1px;background:var(--sea1);margin:3rem 0;}
+
+/* ── RECS ── */
+.recs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.rc{background:var(--sand2);border:.5px solid var(--border);border-radius:var(--r);padding:1.25rem;}
+.rn{font-size:26px;font-weight:300;color:var(--dim);font-family:var(--display);line-height:1;margin-bottom:8px;}
+.rh{font-size:15px;font-weight:400;font-family:var(--display);color:var(--osea-green);margin-bottom:8px;}
+
+.disclaimer{font-size:10px;font-family:'Google Sans',sans-serif;color:var(--dim);line-height:1.9;border-top:.5px solid var(--border);padding-top:1.25rem;margin-top:2rem;}
+
+@media(max-width:720px){
+  .kpi-strip,.two-col,.cn-grid{grid-template-columns:1fr 1fr;}
+  .story{grid-template-columns:1fr;}
+  .story.cl .st{order:2;}.story.cl .sc{order:1;}
+  .recs-grid{grid-template-columns:1fr;}
+  .wrap{padding:2rem 1rem 4rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <h1 class="hdr-title">Branded Search Auction Insights</h1>
+</div>
+
+
+
+
+<!-- EXEC SUMMARY -->
+<div class="exec-summary">
+  <div class="es-label">Executive summary</div>
+  <div class="es-grid">
+
+    <div class="es-col">
+      <div class="es-q">Q1 — Concentrated vs. staggered</div>
+      <ul class="es-list">
+        <li><strong>Concentrated events cause meaningfully more impact</strong> than staggered ones — when retailers promote at different times, OSEA holds closer to baseline even when any individual retailer's IS is elevated</li>
+        <li><strong>October 2025 was the only true stacking period</strong> — the three-week window where ULTA and Credo ran simultaneous multi-SKU promotions compressed OSEA's impression share to <span class="mono">78–85%</span> vs. a <span class="mono">95–97%</span> baseline</li>
+      </ul>
+    </div>
+
+    <div class="es-col">
+      <div class="es-q">Q2 — Retail competition</div>
+      <ul class="es-list">
+        <li><strong>ULTA has the highest IS of any retailer</strong> and is now reaching elevated levels in non-peak weeks — a pattern not seen before 2026</li>
+        <li><strong>ULTA IS is the leading indicator for CPC</strong> — as ULTA IS rises from &lt;40% to 80%+, avg CPC rises from <span class="mono">$1.17</span> to <span class="mono">$1.58</span>, a 35% increase</li>
+        <li><strong>Multi-SKU broad promotions are the trigger</strong> (BOPIS 20% off, App-Only 20% off all, 30% off 12+ SKUs) — they push ULTA IS into the range where costs rise and budget is consumed faster</li>
+        <li><strong>New finding:</strong> When ULTA IS hit 72% (May 4 week), OSEA's <span class="mono">$2,000</span> daily budget was exhausted mid-day — the campaign missed <span class="mono">19–32%</span> of eligible impressions daily. The same budget caused zero exhaustion the prior week when ULTA IS was at 42%</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SECTION 1 — LANDSCAPE
+═══════════════════════════════ -->
+<div class="section">
+  <div class="sec-eye">Retailer Impression Share (IS) Over Time</div>
+
+  <div class="two-col">
+    <div class="cc">
+      <div class="cc-lbl">Brand Core Exact · ~$345K spend</div>
+      <div class="cc-title">Retailer IS week by week</div>
+      <div class="cc-sub">Sep 2025 – May 2026. Shaded = both ULTA and Amazon simultaneously &gt;50% IS.</div>
+      <div class="leg">
+        <div class="li"><span class="ls" style="background:#9B4D2F;"></span>ULTA IS</div>
+        <div class="li"><span class="ls" style="height:2px;background:repeating-linear-gradient(90deg,#4A7C6F 0,#4A7C6F 5px,transparent 5px,transparent 9px);"></span>Amazon IS</div>
+        <div class="li"><span class="ld" style="background:#FAF4CA;border:1px solid #C4945A;"></span>Both &gt;50%</div>
+      </div>
+      <div class="cw" style="height:210px;"><canvas id="c_bce" role="img" aria-label="Brand Core Exact IS over time. ULTA peaks 86% BFCM and 82% Apr 13. Amazon retreats to 20-35% in 2026."></canvas></div>
+    </div>
+    <div class="cc">
+      <div class="cc-lbl">Brand Product · ~$220K spend</div>
+      <div class="cc-title">Retailer IS week by week</div>
+      <div class="cc-sub">Sep 2025 – May 2026. Shaded = both ULTA and Amazon simultaneously &gt;50% IS.</div>
+      <div class="leg">
+        <div class="li"><span class="ls" style="background:#9B4D2F;"></span>ULTA IS</div>
+        <div class="li"><span class="ls" style="height:2px;background:repeating-linear-gradient(90deg,#4A7C6F 0,#4A7C6F 5px,transparent 5px,transparent 9px);"></span>Amazon IS</div>
+        <div class="li"><span class="ld" style="background:#FAF4CA;border:1px solid #C4945A;"></span>Both &gt;50%</div>
+      </div>
+      <div class="cw" style="height:210px;"><canvas id="c_bp" role="img" aria-label="Brand Product IS over time. Amazon structurally more present at 29-57% Sep-Dec 2025. ULTA peaks 67% Apr 13."></canvas></div>
+    </div>
+  </div>
+
+  <!-- Campaign comparison -->
+  <div class="compare-note">
+    <div class="cn-label">Key differences between campaigns</div>
+    <div class="cn-grid">
+      <div class="cn-col">
+        <div class="cn-head">Brand Core Exact</div>
+        <ul class="blist">
+          <li>ULTA has the highest IS of any retailer — peaks 86% (BFCM), 82% (Apr 13)</li>
+          <li>Amazon has retreated to <strong>20–46% IS in 2026</strong>, down from 36–69% in Sep–Oct 2025</li>
+          <li>Stacking events rare — only 3 weeks in 36 had 2+ retailers simultaneously elevated</li>
+        </ul>
+        <div class="callout-inline" style="margin-top:10px;padding:9px 13px;border-left:2px solid var(--osea-green);background:var(--sea1);font-size:12px;color:var(--muted);line-height:1.6;border-radius:0 5px 5px 0;">
+          <strong style="color:var(--osea-green);">October 2025 stacking impact:</strong> The shaded columns on the Brand Core Exact chart above mark Oct 20–27, when ULTA (App-Only 20% off) and Credo (F&F 20% off omni) ran simultaneously. You can see OSEA's own IS compress during this window in the chart below.
+        </div>
+      </div>
+      <div class="cn-col">
+        <div class="cn-head">Brand Product</div>
+        <ul class="blist">
+          <li>Amazon is <strong>structurally more present</strong> — held 29–57% IS through Sep–Dec 2025</li>
+          <li>Product-level queries attract more retailer competition because shoppers haven't committed to buying direct</li>
+          <li>ULTA's peak IS is lower here — 67% vs. 86% on Brand Core</li>
+          <li>OSEA IS averages <strong>55.7%</strong> — meaning OSEA is absent from roughly <strong>1 in 2 eligible auctions</strong> on this campaign</li>
+          <li>Unlike Brand Core, lower IS on Brand Product does <strong>not appear to be driven by retailer pressure</strong> — OSEA IS is similar whether retailers are elevated or quiet, suggesting a <strong>budget or bid strategy gap</strong></li>
+          <li>ULTA appeared above OSEA in the auction in <strong>6 of 36 weeks</strong> (17%); Amazon in <strong>3 of 36 weeks</strong> (8%)</li>
+          <li>Trend is improving — OSEA BP IS averaged 54.9% in Sep–Nov 2025 vs. 60.2% in Feb–May 2026</li>
+        </ul>
+        <div class="call" style="margin-top:10px;">
+          <strong>Levers to improve Brand Product IS:</strong>
+          <ul class="blist" style="margin-top:8px;margin-bottom:0;">
+            <li>Increase budget or review Target ROAS setting — if tROAS is set too high, Smart Bidding will skip auctions to hit efficiency targets rather than maximizing coverage</li>
+            <li>Consider isolating high-value SKU terms in their own ad group with stronger bids</li>
+            <li><strong>Next step:</strong> Run a Haus geo lift test to understand true brand incrementality and determine how much headroom exists to scale spend efficiently before hitting diminishing returns</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════
+     SECTION 2 — Q1: STACKING
+═══════════════════════════════ -->
+<div class="section">
+  <div class="sec-eye">Question 1 — Concentrated vs. staggered</div>
+  <div class="story cl">
+    <div class="sc">
+      <div class="cc">
+        <div class="cc-lbl">Brand Core Exact</div>
+        <div class="cc-title">OSEA IS colored by competitive pressure</div>
+        <div class="cc-sub">Each bar = one week. Color = how many retailers were simultaneously above 50% IS.</div>
+        <div class="leg">
+          <div class="li"><span class="ld" style="background:#1D4D41;"></span>Neither &gt;50%</div>
+          <div class="li"><span class="ld" style="background:#C4945A;"></span>One &gt;50%</div>
+          <div class="li"><span class="ld" style="background:#9B4D2F;"></span>Both &gt;50%</div>
+        </div>
+        <div class="cw" style="height:220px;"><canvas id="c_stack" role="img" aria-label="OSEA IS bar chart. Green quiet weeks 93-97%. Amber single-retailer weeks. Red Oct stacking weeks drop to 75-85%."></canvas></div>
+      </div>
+    </div>
+    <div class="st">
+      <div class="tag q1">Q1 — Concentrated vs. staggered</div>
+      <div class="headline">October 2025 was the only true stacking period. It was also the worst for OSEA IS.</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Only 3 true stacking weeks across the full 36-week dataset:</p>
+      <ul class="elist">
+        <li><span class="edate">Oct 20</span><span class="econtent"><strong>ULTA + Credo overlapping</strong> — App-Only 20% off all products + Credo F&F 20% off omni. OSEA IS dropped to <span style="font-family:'Google Sans',sans-serif;font-weight:500;">78%</span>.</span></li>
+        <li><span class="edate">Oct 27</span><span class="econtent"><strong>Same overlap continued</strong> — ULTA App-Only extended + Credo F&F still running. OSEA IS <span style="font-family:'Google Sans',sans-serif;font-weight:500;">85%</span>.</span></li>
+        <li><span class="edate">Nov 24</span><span class="econtent"><strong>BFCM — ULTA + Amazon</strong> — both running broad promos. OSEA held its position with ~5x normal spend, IS held at <span style="font-family:'Google Sans',sans-serif;font-weight:500;">96%</span>.</span></li>
+      </ul>
+      <ul class="blist">
+        <li>All other weeks were <strong>staggered</strong> — one retailer at a time</li>
+        <li>Even weeks with high ULTA IS (Jan 12 at 78%, Apr 13 at 82%) showed <strong>better OSEA IS</strong> than Oct stacking weeks</li>
+        <li><strong>December had zero confirmed multi-retailer promo stacking weeks</strong> — ULTA promoted but Amazon ran no simultaneous promotional events</li>
+      </ul>
+      <div class="call"><strong>Takeaway:</strong> The promotional calendar is the early warning signal. Staggered single-retailer events are significantly less damaging than concurrent multi-retailer overlap.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════
+     SECTION 3 — Q2: CPC MECHANISM
+═══════════════════════════════ -->
+<div class="section">
+  <div class="sec-eye">Question 2 — Retail competition</div>
+  <div class="story cl">
+    <div class="sc">
+      <div class="cc">
+        <div class="cc-lbl">Brand Core Exact — Sep 2025 – May 2026 (28 clean weeks)</div>
+        <div class="cc-title">Average CPC by ULTA IS level</div>
+        <div class="cc-sub">Sep 2025 – May 2026. Excludes weeks where OSEA ran GWP promotions (Labor Day, BFCM, Valentine's) and one week with anomalously low spend (Apr 20). All other weeks included.</div>
+        <div class="cw" style="height:200px;"><canvas id="c_buckets" role="img" aria-label="Bar chart avg CPC by ULTA IS bucket. Below 40%: $1.17. 40-59%: $1.25. 60-79%: $1.41. 80%+: $1.58."></canvas></div>
+        <div class="call" style="margin-top:12px;">
+          <strong>Watch at 60%</strong> — CPC begins rising &nbsp;·&nbsp;
+          <strong>React at 70%</strong> — budget exhaustion begins &nbsp;·&nbsp;
+          <span style="color:var(--red);font-weight:500;">Act at 80%+</span> — CPC $1.58, ROAS 7.3x, budget exhaustion confirmed
+        </div>
+      </div>
+    </div>
+    <div class="st">
+      <div class="tag q2">Q2 — Retail competition</div>
+      <div class="headline">ULTA IS is the number to watch. As it rises, so does CPC.</div>
+      <ul class="blist">
+        <li>Direct, consistent correlation between ULTA IS and CPC across <strong>28 clean weeks</strong> — the most reliable signal in the dataset</li>
+        <li>Multi-SKU broad promos (BOPIS 20% off, App-Only 20% off all, 30% off 12+ SKUs) reliably push ULTA IS into the <strong>60–80%+ range</strong> — single-SKU steal events (21 DoB) do not</li>
+        <li>ROAS holds until ULTA IS crosses 80% because <strong>CVR stays intact</strong> — the impact is on cost and reach, not conversion quality</li>
+      </ul>
+      <div class="stats">
+        <div class="chip"><span class="chip-v">$1.17</span><span class="chip-l">CPC — ULTA &lt;40%</span></div>
+        <div class="chip"><span class="chip-v">$1.41</span><span class="chip-l">CPC — ULTA 60–79%</span></div>
+        <div class="chip"><span class="chip-v">$1.58</span><span class="chip-l">CPC — ULTA 80%+</span></div>
+        <div class="chip"><span class="chip-v">9.1x</span><span class="chip-l">ROAS — ULTA &lt;80%</span></div>
+        <div class="chip"><span class="chip-v">7.3x</span><span class="chip-l">ROAS — ULTA 80%+</span></div>
+      </div>
+      <div class="call"><strong>Takeaway:</strong> The promo calendar tells you when to prepare. ULTA IS tells you when to act.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════
+     SECTION 4 — BUDGET EXHAUSTION
+═══════════════════════════════ -->
+<div class="section">
+  <div class="sec-eye">New finding — budget exhaustion</div>
+  <div class="story cl">
+    <div class="sc">
+      <div class="cc">
+        <div class="cc-lbl">Brand Core Exact — same $2,000 daily budget</div>
+        <div class="cc-title">Daily Search Lost IS (budget): Apr 27 vs May 4</div>
+        <div class="cc-sub">Green = Apr 27 week (ULTA IS 42%). Red = May 4 week (ULTA IS 72%). Both weeks ~$8K total spend.</div>
+        <div class="leg">
+          <div class="li"><span class="ld" style="background:#1D4D41;"></span>Apr 27 week (ULTA 42%)</div>
+          <div class="li"><span class="ld" style="background:#9B4D2F;"></span>May 4 week (ULTA 72%)</div>
+        </div>
+        <div class="cw" style="height:210px;"><canvas id="c_budget" role="img" aria-label="Bar chart daily budget lost IS. Apr 27 week 0% every day. May 4-8 19-32% daily."></canvas></div>
+      </div>
+    </div>
+    <div class="st">
+      <div class="tag new">New finding — not in original brief</div>
+      <div class="headline">OSEA is exiting the auction mid-day — not losing individual auctions, but running out of budget before the day ends.</div>
+      <ul class="blist">
+        <li>Apr 27 week (ULTA IS 42%): Search Lost IS (budget) = <strong class="lval">0%</strong> every day — budget lasted all day</li>
+        <li>May 4 week (ULTA IS 72%): Search Lost IS (budget) = <strong class="lval">19–32%</strong> on 5 consecutive days — budget was exhausted mid-day</li>
+      </ul>
+      <div class="stats">
+        <div class="chip"><span class="chip-v" style="color:var(--green)">0%</span><span class="chip-l">Budget lost IS — Apr 27</span></div>
+        <div class="chip"><span class="chip-v" style="color:var(--red)">19–32%</span><span class="chip-l">Budget lost IS — May 4–8</span></div>
+        <div class="chip"><span class="chip-v">~0%</span><span class="chip-l">Rank lost IS — May 4 week</span></div>
+      </div>
+      <div class="call red"><strong>Fix:</strong> Budget problem, not a bid problem. Add $400–600/day when ULTA IS crosses 70%. OSEA wins auctions it enters — it just needs to stay in the auction all day.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════
+     SECTION 5 — RECS
+═══════════════════════════════ -->
+<div class="section">
+  <div class="sec-eye">Recommended actions</div>
+  <div class="recs-grid">
+    <div class="rc">
+      <div class="rn">01</div>
+      <div class="rh">Monitor ULTA IS weekly</div>
+      <ul class="blist">
+        <li><strong>Watch at 60%</strong> — CPC starts rising</li>
+        <li><strong>React at 70%</strong> — trigger budget review, exhaustion is likely active</li>
+        <li><strong>Act at 80%+</strong> — CPC $1.58, ROAS 7.3x, budget exhaustion confirmed</li>
+        <li>Add <strong>Search Lost IS (budget)</strong> and <strong>Lost IS (rank)</strong> to weekly reporting — not currently tracked</li>
+      </ul>
+    </div>
+    <div class="rc">
+      <div class="rn">02</div>
+      <div class="rh">Increase daily budget when ULTA IS &gt;70%</div>
+      <ul class="blist">
+        <li>This is a <strong>budget problem, not a bid problem</strong></li>
+        <li>Add <strong>$400–600/day</strong> during high-pressure weeks</li>
+        <li>Recovers the <strong>19–32% of eligible impressions</strong> currently lost mid-day</li>
+        <li>No efficiency cost — rank IS confirms OSEA wins the auctions it enters</li>
+      </ul>
+    </div>
+    <div class="rc">
+      <div class="rn">03</div>
+      <div class="rh">Use the promo calendar as a trigger</div>
+      <ul class="blist">
+        <li>Multi-SKU broad events (BOPIS 20% off all, App-Only 20% off all, 30% off 12+ SKUs) reliably push ULTA IS into the <strong>60–80%+ range</strong></li>
+        <li><strong>Pre-authorize budget increases</strong> before the week begins — not after IS compression is observed</li>
+        <li>If a second retailer is also active (Oct 20–27 pattern), treat it as a <strong>priority period</strong> and increase budget further</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  INTERNAL WORKING DOCUMENT — NOT FOR EXTERNAL USE &nbsp;·&nbsp;
+  Data: Google Ads Auction Insights (weekly) + Northbeam Last Non-Direct Touch + Google Ads Campaign Report (daily, Apr 27–May 10) &nbsp;·&nbsp;
+  Period: Sep 1 2025 – May 10 2026 &nbsp;·&nbsp;
+  Clean week analysis excludes OSEA GWP promo periods (Labor Day Sep 1, BFCM Nov 17–Dec 1, Valentine's Feb 9–16) and one anomalous spend week (Apr 20, $5,181 spend) &nbsp;·&nbsp;
+  All figures require human review before external use
+</div>
+
+</div>
+
+<script>
+const C={red:'#9B4D2F',redA:'rgba(155,77,47,0.80)',green:'#1D4D41',greenA:'rgba(29,77,65,0.75)',blue:'#4A7C6F',amber:'#C4945A',accent:'#1D4D41',dim:'#9ABFB5',muted:'#4a6b5e',grid:'rgba(29,77,65,0.06)',tick:'#6a9a8a'};
+const weeks=['Sep 1','Sep 8','Sep 15','Sep 22','Sep 29','Oct 6','Oct 13','Oct 20','Oct 27','Nov 3','Nov 10','Nov 17','Nov 24','Dec 1','Dec 8','Dec 15','Dec 22','Dec 29','Jan 5','Jan 12','Jan 19','Jan 26','Feb 2','Feb 9','Feb 16','Feb 23','Mar 2','Mar 9','Mar 16','Mar 23','Mar 30','Apr 6','Apr 13','Apr 20','Apr 27','May 4'];
+const bce_u=[56,67,66,60,62,66,60,60,64,81,48,65,86,41,62,74,32,54,39,78,72,67,39,30,24,35,56,64,32,38,19,47,82,15,42,72];
+const bce_a=[36,36,48,50,58,69,58,57,51,54,56,58,47,51,59,46,54,43,46,35,30,23,25,24,20,25,20,20,30,35,41,32,25,29,22,26];
+const bce_o=[97,93,93,95,75,83,92,78,85,92,81,90,96,98,96,84,86,96,96,95,96,96,96,97,94,96,96,96,96,96,95,95,96,96,97,78];
+const bp_u=[35,48,49,46,47,51,47,47,51,63,35,41,55,24,41,54,27,30,23,56,56,40,27,17,18,27,36,40,17,21,0,28,67,0,28,54];
+const bp_a=[29,33,44,48,49,57,54,51,49,55,54,50,41,44,56,47,47,37,41,40,42,24,26,21,25,29,27,28,29,29,31,34,40,41,36,35];
+
+const sX={ticks:{color:C.tick,font:{size:10},maxRotation:45,autoSkip:true,maxTicksLimit:12},grid:{color:C.grid}};
+const sY={ticks:{color:C.tick,font:{size:10}},grid:{color:C.grid}};
+
+function bgPlugin(uArr,aArr){return{id:'bg'+Math.random(),beforeDraw(chart){
+  const{ctx,chartArea:{top,bottom},scales:{x}}=chart;if(!x)return;
+  weeks.forEach((_,i)=>{if(uArr[i]>=50&&aArr[i]>=50){
+    const xp=x.getPixelForValue(i),step=x.getPixelForValue(1)-x.getPixelForValue(0);
+    ctx.save();ctx.fillStyle='rgba(200,168,64,0.10)';ctx.fillRect(xp-step/2,top,step,bottom-top);ctx.restore();
+  }});
+}};}
+
+// BCE IS over time
+new Chart(document.getElementById('c_bce'),{type:'line',plugins:[bgPlugin(bce_u,bce_a)],
+  data:{labels:weeks,datasets:[
+    {label:'ULTA IS',data:bce_u,borderColor:C.red,backgroundColor:'transparent',borderWidth:2,pointRadius:2.5,pointBackgroundColor:C.red,tension:0.3},
+    {label:'Amazon IS',data:bce_a,borderColor:C.blue,backgroundColor:'transparent',borderWidth:2,pointRadius:2,pointBackgroundColor:C.blue,borderDash:[5,4],tension:0.3}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${Math.round(ctx.parsed.y)}%`}}},
+    scales:{x:{...sX},y:{...sY,min:0,max:100,ticks:{...sY.ticks,callback:v=>v+'%'}}}}
+});
+
+// Brand Product IS over time
+new Chart(document.getElementById('c_bp'),{type:'line',plugins:[bgPlugin(bp_u,bp_a)],
+  data:{labels:weeks,datasets:[
+    {label:'ULTA IS',data:bp_u,borderColor:C.red,backgroundColor:'transparent',borderWidth:2,pointRadius:2.5,pointBackgroundColor:C.red,tension:0.3},
+    {label:'Amazon IS',data:bp_a,borderColor:C.blue,backgroundColor:'transparent',borderWidth:2,pointRadius:2,pointBackgroundColor:C.blue,borderDash:[5,4],tension:0.3}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${Math.round(ctx.parsed.y)}%`}}},
+    scales:{x:{...sX},y:{...sY,min:0,max:100,ticks:{...sY.ticks,callback:v=>v+'%'}}}}
+});
+
+
+// OSEA IS colored bar chart
+const stackColors=weeks.map((_,i)=>(bce_u[i]>=50&&bce_a[i]>=50)?'#9B4D2F':((bce_u[i]>=50||bce_a[i]>=50)?'#C4945A':'#DBE5D3'));
+new Chart(document.getElementById('c_stack'),{type:'bar',
+  data:{labels:weeks,datasets:[{label:'OSEA IS',data:bce_o,backgroundColor:stackColors,borderWidth:0,borderRadius:2}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+      const i=ctx.dataIndex,el=[];
+      if(bce_u[i]>=50)el.push(`ULTA ${bce_u[i]}%`);if(bce_a[i]>=50)el.push(`Amazon ${bce_a[i]}%`);
+      return[` OSEA IS: ${Math.round(ctx.parsed.y)}%`,` Elevated: ${el.length?el.join(' + '):'none'}`];
+    }}}},
+    scales:{x:{...sX},y:{...sY,min:60,max:100,ticks:{...sY.ticks,callback:v=>v+'%'}}}}
+});
+
+// CPC buckets
+new Chart(document.getElementById('c_buckets'),{type:'bar',
+  data:{labels:['ULTA IS < 40%','ULTA IS 40–59%','ULTA IS 60–79%','ULTA IS 80%+'],
+    datasets:[{label:'Avg CPC',data:[1.17,1.25,1.41,1.58],backgroundColor:['rgba(29,77,65,0.85)','rgba(196,148,90,0.80)','rgba(155,77,47,0.70)','rgba(155,77,47,0.95)'],borderWidth:0,borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`Avg CPC: $${ctx.parsed.y.toFixed(2)}`}}},
+    scales:{x:{ticks:{color:C.tick,font:{size:11}},grid:{color:C.grid}},y:{min:0.9,max:1.75,ticks:{color:C.tick,font:{size:10},callback:v=>'$'+v.toFixed(2)},grid:{color:C.grid}}}}
+});
+
+// Budget comparison
+const days14=['Apr 27','Apr 28','Apr 29','Apr 30','May 1','May 2','May 3','May 4','May 5','May 6','May 7','May 8','May 9','May 10'];
+const lb=[0,0,0,0,0,0,0,30.47,32.15,30.35,30.78,19.19,2.94,0];
+new Chart(document.getElementById('c_budget'),{type:'bar',
+  data:{labels:days14,datasets:[{label:'Lost IS (budget)',data:lb,backgroundColor:days14.map((_,i)=>i<7?'rgba(219,229,211,0.90)':lb[i]>5?'rgba(155,77,47,0.80)':'rgba(154,191,181,0.40)'),borderWidth:0,borderRadius:2}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Budget lost IS: ${ctx.parsed.y.toFixed(1)}%`}}},
+    scales:{x:{ticks:{color:C.tick,font:{size:10},maxRotation:45},grid:{color:C.grid}},y:{min:0,max:40,ticks:{color:C.tick,font:{size:10},callback:v=>v+'%'},grid:{color:C.grid}}}}
+});
+
+
+</script>
+</body>
+</html>
